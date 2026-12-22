@@ -7,6 +7,11 @@ build-stap of afhankelijkheid nodig.
 
 ![Het aanmeldscherm van SIM400](docs/screenshot.png)
 
+## Desktop-app
+
+De simulator bestaat ook als app voor Windows, macOS en Linux: zie
+[`desktop/README.md`](desktop/README.md).
+
 ## Starten
 
 De app gebruikt ES-modules, dus open hem via een (willekeurige) lokale webserver:

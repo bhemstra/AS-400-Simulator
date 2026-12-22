@@ -298,10 +298,20 @@ $('btn-reipl').addEventListener('click', () => {
 });
 
 $('btn-export').addEventListener('click', () => {
-  const blob = new Blob([JSON.stringify(sys.state, null, 1)], { type: 'application/json' });
+  const json = JSON.stringify(sys.state, null, 1);
+  const name = `${sys.name.toLowerCase()}-schijf.json`;
+  // In de desktop-app (Tauri) via het opslagvenster van het systeem
+  const tauri = window.__TAURI__;
+  if (tauri) {
+    tauri.core.invoke('save_file', { name, data: Array.from(new TextEncoder().encode(json)) })
+      .then((saved) => { if (saved) setMsg('Schijf geëxporteerd.', 'ok'); })
+      .catch((err) => setMsg(`Exporteren mislukt: ${err}`, 'err'));
+    return;
+  }
+  const blob = new Blob([json], { type: 'application/json' });
   const a = document.createElement('a');
   a.href = URL.createObjectURL(blob);
-  a.download = `${sys.name.toLowerCase()}-schijf.json`;
+  a.download = name;
   document.body.appendChild(a);
   a.click();
   a.remove();
