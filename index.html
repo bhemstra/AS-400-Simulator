@@ -1,0 +1,236 @@
+<!doctype html>
+<html lang="nl">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>AS/400 Simulatie</title>
+  <meta name="description" content="Een nagebootste IBM AS/400 in de browser: 5250-groenscherm, menu's, CL-commando's en -programma's, free-form RPG IV, PDM en SEU, interactieve SQL, spoolbestanden en WRKACTJOB.">
+  <link rel="stylesheet" href="css/style.css">
+</head>
+<body class="as400-page">
+  <header class="top">
+    <h1>AS/400 <span>simulatie</span></h1>
+    <p class="sub">SIM400 &middot; 5250-terminal &middot; CL, RPG, PDM, SEU en SQL &middot; geen IBM-code, alles nagebootst</p>
+  </header>
+
+  <main class="as400-layout">
+    <section class="crt" aria-label="5250-terminal">
+      <div class="screen-wrap" id="screen-wrap">
+        <div class="term" id="term" role="application" aria-label="5250-scherm, 24 regels van 80 tekens"></div>
+        <div class="power-off" id="power-off" hidden>
+          <p>Het systeem staat uit.</p>
+          <button id="btn-ipl" class="primary">Aanzetten (IPL)</button>
+        </div>
+      </div>
+      <div class="oia" id="oia" aria-live="polite"></div>
+      <div class="fkeys" id="fkeys" aria-label="Functietoetsen"></div>
+    </section>
+
+    <section class="panels">
+      <nav class="tabs" role="tablist">
+        <button role="tab" data-tab="help" class="active">Uitleg</button>
+        <button role="tab" data-tab="tut">Eerste programma</button>
+        <button role="tab" data-tab="try">Probeer dit</button>
+        <button role="tab" data-tab="set">Instellingen</button>
+      </nav>
+
+      <div class="tab-body help active" data-tab="help">
+        <h3>Wat is dit?</h3>
+        <p>De IBM AS/400 (1988, later iSeries, System&nbsp;i en nu IBM&nbsp;i) was dé middelgrote computer van banken, groothandels en gemeenten. Je werkte ermee via een 5250-terminal: een groen scherm van 24 regels van 80 tekens, met invoervelden en functietoetsen.</p>
+        <p>Dit is geen emulator van de echte hardware: het besturingssysteem OS/400 is van IBM en niet vrij te gebruiken. Het is een <em>nabootsing</em> van hoe het systeem werkt en aanvoelt. Menu's, CL-commando's, de prompter, PDM, SEU, interactieve SQL, spoolbestanden en jobs zijn allemaal opnieuw gemaakt in JavaScript.</p>
+
+        <h3>Aanmelden</h3>
+        <p>Gebruiker <code>QSECOFR</code> met wachtwoord <code>QSECOFR</code> (beheerder), of <code>GAST</code> / <code>GAST</code>. Met <kbd>Tab</kbd> ga je naar het volgende veld.</p>
+
+        <h3>Toetsen</h3>
+        <table class="keys">
+          <tr><th>5250</th><th>Toetsenbord</th><th>Betekenis</th></tr>
+          <tr><td>Enter</td><td><kbd>Enter</kbd></td><td>Scherm verwerken, opdracht uitvoeren</td></tr>
+          <tr><td>F1</td><td><kbd>F1</kbd></td><td>Help</td></tr>
+          <tr><td>F3</td><td><kbd>F3</kbd></td><td>Exit: terug naar het menu</td></tr>
+          <tr><td>F4</td><td><kbd>F4</kbd></td><td>Prompt: de parameters van een opdracht invullen</td></tr>
+          <tr><td>F5</td><td><kbd>F5</kbd></td><td>Verversen</td></tr>
+          <tr><td>F9</td><td><kbd>F9</kbd></td><td>Vorige opdracht terughalen</td></tr>
+          <tr><td>F12</td><td><kbd>F12</kbd> of <kbd>Esc</kbd></td><td>Cancel: één scherm terug</td></tr>
+          <tr><td>F13–F24</td><td><kbd>Shift</kbd>+<kbd>F1</kbd>–<kbd>F12</kbd></td><td>Bijv. F16 = herhaal zoeken, F19/F20 = schuif links/rechts</td></tr>
+          <tr><td>Roll Up / Down</td><td><kbd>Page Down</kbd> / <kbd>Page Up</kbd></td><td>Volgende / vorige pagina</td></tr>
+          <tr><td>Veld omhoog/omlaag</td><td><kbd>↑</kbd> / <kbd>↓</kbd></td><td>Naar het invoerveld op de regel erboven/eronder</td></tr>
+        </table>
+        <p class="hint">Sommige browsers houden F-toetsen voor zichzelf (F5 = herladen, F11, F12). Gebruik dan de knoppen onder het scherm, of klik op een tekst als <code>F3=Exit</code> op het scherm zelf.</p>
+
+        <h3>Wat zit erin</h3>
+        <ul>
+          <li><b>Menu's</b>: MAIN, USER, SYSTEM, DATA, PROGRAM en PDM, met keuzenummers en een opdrachtregel.</li>
+          <li><b>63 systeemopdrachten</b> met de prompter (F4), onder meer <code>WRKACTJOB</code>, <code>WRKSYSSTS</code>, <code>WRKSPLF</code>, <code>DSPMSG</code>/<code>SNDMSG</code>, <code>CRTLIB</code>, <code>WRKOBJ</code>, <code>DSPPFM</code>, <code>DSPFFD</code>, <code>CPYF</code>, <code>RUNQRY</code>, <code>SBMJOB</code>, <code>CRTUSRPRF</code> en <code>PWRDWNSYS</code>. <code>WRKCMD</code> toont ze allemaal.</li>
+          <li><b>PDM en SEU</b>: broncode bewerken met regelcommando's (<code>I</code>, <code>D</code>, <code>C</code>/<code>M</code> met <code>A</code>/<code>B</code>, <code>R</code>, <code>DD</code>, <code>CC</code>, <code>MM</code>) en F4 om een CL-regel te prompten.</li>
+          <li><b>CL-programma's</b>: compileren met optie 14 of <code>CRTCLPGM</code>/<code>CRTBNDCL</code>, met een compileerlijst als spoolbestand. Ondersteund: <code>DCL</code>, <code>CHGVAR</code>, <code>IF</code>/<code>ELSE</code>, <code>DO</code>, <code>DOWHILE</code>, <code>DOUNTIL</code>, <code>DOFOR</code>, <code>SELECT</code>/<code>WHEN</code>, <code>GOTO</code>, <code>MONMSG</code>, <code>SNDPGMMSG</code>, <code>SNDUSRMSG</code> (met antwoord), <code>RTVJOBA</code>, <code>RTVSYSVAL</code>, <code>CALL</code> met parameters, en ingebouwde functies zoals <code>%SST</code> en <code>%TRIM</code>.</li>
+          <li><b>RPG</b>: free-form RPG IV (<code>**FREE</code>) met <code>CRTBNDRPG</code> of optie 14. Variabelen (<code>dcl-s</code>, <code>dcl-c</code>, <code>dcl-ds</code>, arrays met <code>dim</code>), bestanden met sleutel (<code>dcl-f … keyed usage(*update)</code>, <code>READ</code>, <code>CHAIN</code>, <code>SETLL</code>, <code>READE</code>, <code>WRITE</code>, <code>UPDATE</code>, <code>DELETE</code>), printerbestanden naar de spool, procedures (<code>dcl-proc</code>), subroutines, <code>MONITOR</code>, <code>DSPLY</code> (ook met antwoord), <code>QCMDEXC</code> en ingebouwde functies als <code>%TRIM</code>, <code>%SUBST</code>, <code>%CHAR</code>, <code>%DEC</code>, <code>%EDITC</code> en <code>%EOF</code>.</li>
+          <li><b>RPG III / RPG/400</b> met vaste kolommen en de <b>RPG-cyclus</b>, via <code>CRTRPGPGM</code> of optie 14 (brontype <code>RPG</code> in <code>QRPGSRC</code>). F-, E-, I-, C- en O-specs; het primaire bestand wordt automatisch gelezen, met recordindicatoren, niveaubreuken L1–L9, totaalberekeningen, 1P, LR, overloop (OF) en <code>PAGE</code>. Indicatoren 01–99 als voorwaarde (ook met AN/OR) en als resultaat (HI/LO/EQ). Opcodes zoals <code>Z-ADD</code>, <code>ADD</code>, <code>DIV</code>/<code>MVR</code>, <code>MOVE</code>/<code>MOVEL</code>, <code>COMP</code>, <code>IFxx</code>, <code>DOWxx</code>, <code>DOUxx</code>, <code>DO</code>, <code>CASxx</code>, <code>SELEC</code>, <code>GOTO</code>/<code>TAG</code>, <code>CABxx</code>, <code>CHAIN</code>, <code>KLIST</code>, <code>READ</code>, <code>UPDAT</code>, <code>EXCPT</code>, <code>LOKUP</code>, <code>CAT</code>, <code>SCAN</code>, <code>DSPLY</code> en <code>CALL</code>/<code>PARM</code>, plus arrays met compileertijdgegevens. Afdrukken via O-specs met bewerkingscodes en edit words. In SEU staat bovenaan de formaatregel van de spec onder de cursor, en F4 vult een regel in per kolomveld. Velden mogen maximaal 6 en bestanden maximaal 8 tekens lang zijn; voor een langere naam gebruik je <code>OVRDBF</code>.</li>
+          <li><b>Schermbestanden (DDS)</b> met <code>CRTDSPF</code> of optie 14 (brontype <code>DSPF</code> in <code>QDDSSRC</code>). Recordformaten met velden (A/S, gebruik I/O/B/H), constanten, <code>REF</code>/<code>R</code> naar een databasebestand, indicatoren, <code>CA03</code>/<code>CF05</code>, <code>DSPATR</code>, <code>COLOR</code>, <code>EDTCDE</code>, <code>ERRMSG</code>, <code>VALUES</code>, <code>RANGE</code>, <code>COMP</code>, <code>CHECK(ME MF LC)</code>, <code>DATE</code>/<code>SYSNAME</code> en <code>OVERLAY</code>, en <b>subfiles</b> (<code>SFL</code>/<code>SFLCTL</code> met <code>SFLSIZ</code>, <code>SFLPAG</code>, <code>SFLDSP</code>, <code>SFLCLR</code> en <code>SFLEND</code>), waarin het systeem zelf bladert. In RPG IV: <code>dcl-f … workstn sfile(fmt : rrn)</code>, <code>EXFMT</code>, <code>WRITE</code>, <code>READ</code>, <code>READC</code>, <code>CHAIN</code> en <code>UPDATE</code> op de subfile, en <code>*IN03</code>/<code>*INKC</code>. In RPG/400: <code>WORKSTN</code> in de F-spec met een vervolgregel <code>SFILE</code>. Het werkstation controleert de invoer voordat het programma die krijgt; CA-toetsen geven geen gegevens terug, CF-toetsen wel.</li>
+          <li><b>SQL</b> (<code>STRSQL</code> en <code>RUNSQL</code>): SELECT met joins, GROUP BY, subquery's en ORDER BY, plus INSERT, UPDATE, DELETE, CREATE TABLE en DROP. Tabellen schrijf je als <code>DEMO/KLANTEN</code> of <code>DEMO.KLANTEN</code>.</li>
+          <li><b>Jobs en spool</b>: je eigen interactieve job, een rij achtergrondjobs, batchjobs via <code>SBMJOB</code> en spoolbestanden die je kunt bekijken.</li>
+        </ul>
+        <p>Alles wat je aanmaakt (bibliotheken, bestanden, broncode, programma's, berichten) wordt in je browser bewaard. Onder <em>Instellingen</em> kun je de schijf exporteren of terugzetten.</p>
+      </div>
+
+      <div class="tab-body help" data-tab="tut">
+        <h3>Je eerste RPG-programma: invoeren, compileren en uitvoeren</h3>
+        <p>We maken het klassieke "Hello World" in RPG III (RPG/400). Het hele programma is drie regels:</p>
+        <pre class="mono">      * SAMPLE HELLO WORLD PROGRAM
+     C           'HELLO'   DSPLY
+     C                     RETRN</pre>
+        <p class="hint">Typ alle opdrachten op de opdrachtregel (<code>===&gt;</code>) en druk op <kbd>Enter</kbd>. Weet je de parameters niet? Typ alleen de naam (bijvoorbeeld <code>CRTLIB</code>) en druk op <kbd>F4</kbd>.</p>
+
+        <h3>Stap 1 · Aanmelden</h3>
+        <p>Gebruiker <code>QSECOFR</code>, wachtwoord <code>QSECOFR</code>. Je komt in het hoofdmenu.</p>
+
+        <h3>Stap 2 · Een bibliotheek maken</h3>
+        <p>Een <b>bibliotheek</b> (library) is de plek waar objecten staan: bestanden, programma's, schermen. Het is ongeveer een map, maar zonder submappen. Het systeem heeft er al een paar: <code>QSYS</code> (het systeem zelf), <code>QGPL</code> (algemeen) en <code>QTEMP</code> (een tijdelijke bibliotheek die bij je aanmelding hoort en verdwijnt als je afmeldt). Voor je eigen werk maak je een eigen bibliotheek:</p>
+        <pre class="mono">CRTLIB LIB(MIJNLIB) TEXT('Mijn eerste bibliotheek')</pre>
+        <p>Je krijgt <code>Library MIJNLIB created.</code> Een naam heeft maximaal 10 tekens en begint met een letter. Begin niet met een Q; die namen zijn voor het systeem.</p>
+        <p class="hint">Bekijken kan met <code>WRKLIB MIJNLIB*</code> of <code>DSPLIB MIJNLIB</code>.</p>
+
+        <h3>Stap 3 · Een bronbestand maken</h3>
+        <p>Broncode staat in een <b>bronbestand</b>. Elk programma is daarin een <b>member</b>. Voor RPG/400 heet het bronbestand traditioneel <code>QRPGSRC</code>:</p>
+        <pre class="mono">CRTSRCPF FILE(MIJNLIB/QRPGSRC) TEXT('RPG-broncode')</pre>
+        <p><code>MIJNLIB/QRPGSRC</code> betekent: het bestand <code>QRPGSRC</code> in de bibliotheek <code>MIJNLIB</code>. Zo wijs je op de AS/400 altijd een object aan: <i>bibliotheek/object</i>.</p>
+
+        <h3>Stap 4 · De bibliotheek gebruiken: de bibliotheeklijst</h3>
+        <p>Laat je de bibliotheek weg (dus alleen <code>QRPGSRC</code>), dan zoekt het systeem het object in je <b>bibliotheeklijst</b>. Maak <code>MIJNLIB</code> je <b>huidige bibliotheek</b>:</p>
+        <pre class="mono">CHGCURLIB CURLIB(MIJNLIB)</pre>
+        <p>Met <code>DSPLIBL</code> zie je de lijst: <code>MIJNLIB</code> staat erin met type <code>CUR</code>. Alles wat je nu zonder bibliotheek aanmaakt, komt in <code>MIJNLIB</code>, en <code>CALL HELLO</code> vindt je programma straks vanzelf.</p>
+        <p class="hint">Dit geldt voor deze aanmelding. Na opnieuw aanmelden doe je <code>CHGCURLIB</code> nog een keer, of je schrijft de bibliotheek er gewoon bij (<code>MIJNLIB/HELLO</code>). Met <code>ADDLIBLE MIJNLIB</code> zet je een bibliotheek extra in de lijst in plaats van als huidige.</p>
+
+        <h3>Stap 5 · De editor starten: STRSEU</h3>
+        <pre class="mono">STRSEU SRCFILE(MIJNLIB/QRPGSRC) SRCMBR(HELLO) TYPE(RPG)</pre>
+        <p>De member <code>HELLO</code> bestaat nog niet, dus SEU maakt een lege aan. Bovenaan staat de <b>formaatregel</b> (<code>FMT C …CL0N01N02N03Factor1+++Opcde…</code>): die laat zien welke kolom waarvoor is. In RPG/400 doet de kolom ertoe.</p>
+
+        <h3>Stap 6 · Regels invoegen</h3>
+        <ol>
+          <li>Druk op <kbd>Tab</kbd>: de cursor springt naar het volgnummergebied links van <code>Beginning of data</code>.</li>
+          <li>Typ <code>I</code> (invoegen) en druk op <kbd>Enter</kbd>. Er verschijnt een lege regel met <code>'</code> als volgnummer, en de cursor staat erin.</li>
+          <li><b>Regel 1, commentaar:</b> typ zes spaties, dan <code>* SAMPLE HELLO WORLD PROGRAM</code>, en druk op <kbd>Enter</kbd>. De <code>*</code> staat zo in kolom 7, wat de regel tot commentaar maakt. SEU geeft je meteen een volgende lege regel.</li>
+          <li><b>Regel 2, met de prompter:</b> druk op de lege regel op <kbd>F4</kbd>. Je ziet "Prompt the RPG/400 specification" met prompt type <code>C</code>. Vul in:
+            <ul>
+              <li>Factor 1: <code>'HELLO'</code> (met de apostrofs)</li>
+              <li>Operation: <code>DSPLY</code></li>
+            </ul>
+            Druk op <kbd>Enter</kbd>: de regel staat netjes in de kolommen, en er is weer een lege regel.</li>
+          <li><b>Regel 3:</b> <kbd>F4</kbd>, Operation <code>RETRN</code>, <kbd>Enter</kbd>.</li>
+          <li>Druk op de laatste lege regel op <kbd>Enter</kbd>: het invoegen stopt.</li>
+        </ol>
+        <p class="hint">Zonder prompter kan ook: de <code>C</code> in kolom 6, factor 1 vanaf kolom 18, de opcode vanaf kolom 28. Volg de formaatregel. Een regel verwijderen doe je met <code>D</code> in het volgnummer, een regel herhalen met <code>R</code>.</p>
+
+        <h3>Stap 7 · Opslaan</h3>
+        <p>Druk op <kbd>F3</kbd>. Op het scherm "Exit" staat <code>Change/create member</code> op <code>Y</code>; vul eventueel een tekst in (bijvoorbeeld <code>Hello World</code>) en druk op <kbd>Enter</kbd>. Je krijgt <code>Member HELLO in file MIJNLIB/QRPGSRC changed with 3 records.</code></p>
+
+        <h3>Stap 8 · Compileren</h3>
+        <pre class="mono">CRTRPGPGM PGM(MIJNLIB/HELLO) SRCFILE(MIJNLIB/QRPGSRC)</pre>
+        <p>Je krijgt <code>Program HELLO created in library MIJNLIB. Highest severity is 00.</code> Er staat nu een programma-object <code>HELLO</code> (type <code>*PGM</code>) naast het bronbestand in je bibliotheek. Zie <code>WRKOBJPDM MIJNLIB</code>.</p>
+        <p class="hint">Gaat het mis, dan meldt het systeem <code>Program HELLO not created…</code>. Met <code>WRKSPLF</code> en optie <code>5</code> bij het spoolbestand <code>HELLO</code> zie je de compileerlijst, met de fout onder de regel waar hij zit. Compileren kan ook via <code>WRKMBRPDM MIJNLIB/QRPGSRC</code>, met optie <code>14</code> voor de member.</p>
+
+        <h3>Stap 9 · Uitvoeren</h3>
+        <pre class="mono">CALL HELLO</pre>
+        <p>Het scherm "Display Program Messages" toont <code>DSPLY HELLO</code>. Druk op <kbd>Enter</kbd> en je bent terug. Zonder huidige bibliotheek typ je <code>CALL MIJNLIB/HELLO</code>.</p>
+
+        <h3>Daarna</h3>
+        <ul>
+          <li>Wijzigen: <code>WRKMBRPDM MIJNLIB/QRPGSRC</code>, optie <code>2</code> (bewerken), daarna weer optie <code>14</code> (compileren).</li>
+          <li><kbd>F9</kbd> haalt een vorige opdracht terug, zodat je hem niet opnieuw hoeft te typen.</li>
+          <li>Haal je de regel <code>RETRN</code> weg, dan blijft de RPG-cyclus de berekeningen herhalen, omdat LR niet aan staat. SIM400 stopt zo'n programma met de tip om <code>SETON LR</code> te gebruiken.</li>
+          <li>Dezelfde begroeting in vrije-vorm RPG IV: maak het bronbestand <code>QRPGLESRC</code> (<code>CRTSRCPF FILE(MIJNLIB/QRPGLESRC)</code>), start <code>STRSEU SRCFILE(MIJNLIB/QRPGLESRC) SRCMBR(HELLO4) TYPE(RPGLE)</code>, typ de drie regels <code>**free</code>, <code>dsply 'HELLO';</code> en <code>*inlr = *on;</code> (hier doen de kolommen er niet toe), compileer met <code>CRTBNDRPG PGM(MIJNLIB/HELLO4) SRCFILE(MIJNLIB/QRPGLESRC)</code> en start met <code>CALL HELLO4</code>.</li>
+        </ul>
+      </div>
+
+      <div class="tab-body help" data-tab="try">
+        <h3>Een rondleiding</h3>
+        <ol>
+          <li>Meld je aan als <code>QSECOFR</code> / <code>QSECOFR</code>.</li>
+          <li>Typ <code>WRKACTJOB</code> en druk Enter. Je ziet je eigen job (<code>QPADEV0001</code>) tussen de subsystemen. F5 ververst, F3 gaat terug.</li>
+          <li>Typ <code>CRTLIB</code> en druk <b>F4</b>: de prompter. Vul een naam in, bijvoorbeeld <code>PROEF</code>, en druk Enter.</li>
+          <li>Typ <code>WRKMBRPDM DEMO/QCLSRC</code>. Zet <code>14</code> voor <code>HALLO</code> (compileren), druk Enter, en typ daarna <code>CALL HALLO</code>.</li>
+          <li>Compileer ook <code>RAAD</code> en start het met <code>CALL RAAD</code>: een raadspelletje in CL dat met <code>SNDUSRMSG</code> om je antwoord vraagt.</li>
+          <li>Zet <code>2</code> voor een member om hem in SEU te bewerken. Typ <code>I</code> in een volgnummer om regels in te voegen, zet de cursor op een opdracht en druk F4 om hem te prompten. F3 bewaart.</li>
+          <li><code>STRSQL</code> en dan bijvoorbeeld:<br><code>SELECT k.NAAM, SUM(o.AANTAL * a.PRIJS) FROM DEMO/ORDERS o JOIN DEMO/KLANTEN k ON k.KLNR = o.KLNR JOIN DEMO/ARTIKELEN a ON a.ARTNR = o.ARTNR GROUP BY k.NAAM</code></li>
+          <li>RPG: <code>WRKMBRPDM DEMO/QRPGLESRC</code>, zet <code>14</code> voor alle vier de members en probeer <code>CALL HALLORPG PARM('Kim')</code>, <code>CALL KLANTLST</code> (lijst in de spool), <code>CALL ORDERTOT</code> (met een procedure) en <code>CALL VOORRAAD</code> (vraagt om invoer en werkt het bestand bij).</li>
+          <li>RPG/400 met de cyclus: <code>WRKMBRPDM DEMO/QRPGSRC</code>, zet <code>14</code> voor de members en probeer <code>CALL OMZRPT</code> (omzetrapport met subtotalen per regio), <code>CALL ORDRPT</code> (orderlijst met CHAIN) en <code>CALL RAAD3</code> (raadspel met indicatoren). Bekijk de bron met optie 2: de formaatregel bovenaan volgt de cursor, en F4 op een regel opent de spec-prompter.</li>
+          <li>Schermbestanden: <code>WRKMBRPDM DEMO/QDDSSRC</code>, zet <code>14</code> voor <code>KLANTSCH</code> en <code>KLANTSFL</code> (die moeten er zijn voordat de programma's compileren), en compileer daarna <code>KLANTINQ</code> en <code>KLANTWRK</code> in <code>QRPGLESRC</code> en <code>KLINQ3</code> in <code>QRPGSRC</code>. <code>CALL KLANTINQ</code> vraagt een klant op en laat je naam en plaats wijzigen (probeer een klantnummer dat niet bestaat). <code>CALL KLANTWRK</code> toont een werklijst als subfile: blader met Page Down en typ 2 of 5 voor een klant.</li>
+          <li><code>WRKSPLF</code> toont de compileerlijsten en de klantenlijst. Met optie 5 bekijk je ze.</li>
+          <li><code>SBMJOB CMD(CALL TELLER PARM(10))</code> draait een programma in batch. Daarna staat er een bericht voor je klaar: zie <code>MW</code> in de statusregel, en <code>DSPMSG</code>.</li>
+          <li>Durf je? <code>PWRDWNSYS RESTART(*YES)</code> en bevestig met F16.</li>
+        </ol>
+        <h3>Een eigen CL-programma</h3>
+        <pre class="mono">             PGM        PARM(&amp;NAAM)
+             DCL        VAR(&amp;NAAM) TYPE(*CHAR) LEN(20)
+             IF         COND(&amp;NAAM *EQ ' ') THEN(CHGVAR +
+                          VAR(&amp;NAAM) VALUE('wereld'))
+             SNDPGMMSG  MSG('Hallo,' *BCAT &amp;NAAM)
+             ENDPGM</pre>
+        <p class="hint">Maak het aan met <code>STRSEU DEMO/QCLSRC GROET</code>, compileer met <code>CRTCLPGM GROET</code> en start met <code>CALL GROET PARM('Kim')</code>.</p>
+        <h3>Een eigen RPG-programma</h3>
+        <pre class="mono">**free
+dcl-f KLANTEN keyed;
+dcl-s rood int(10) inz(0);
+
+read KLANTEN;
+dow not %eof(KLANTEN);
+  if SALDO &lt; 0;
+    rood += 1;
+    dsply (%trim(NAAM) + ' staat rood');
+  endif;
+  read KLANTEN;
+enddo;
+dsply (%char(rood) + ' klant(en) met een negatief saldo');
+*inlr = *on;</pre>
+        <p class="hint">Maak het aan met <code>STRSEU DEMO/QRPGLESRC ROOD</code> (het type wordt vanzelf <code>RPGLE</code>), compileer met <code>CRTBNDRPG ROOD</code> en start met <code>CALL ROOD</code>.</p>
+        <h3>RPG III: de cyclus in een notendop</h3>
+        <pre class="mono">     FKLANTEN IP  E           K        DISK
+     IKLANTR      01
+     C   01      SALDO     COMP 0                      50
+     C   50                ADD  1         ROOD    30
+     CLR         ROOD      DSPLY
+</pre>
+        <p class="hint">Geen lus, geen READ: de cyclus leest elk record van het primaire bestand <code>KLANTEN</code> (de <b>P</b> in kolom 16), zet indicator 01 aan, en voert de berekeningen uit. <code>COMP</code> zet 50 aan bij een negatief saldo. Aan het einde gaat LR aan, en de LR-regel toont het aantal. Maak het aan met <code>STRSEU DEMO/QRPGSRC ROOD3</code> (gebruik F4 om de kolommen goed te krijgen), compileer met <code>CRTRPGPGM ROOD3</code> en start met <code>CALL ROOD3</code>.</p>
+        <h3>Een eigen scherm</h3>
+        <pre class="mono">     A                                      CA03(03 'Einde')
+     A          R VRAAG
+     A                                  2  2'Hoe heet je?'
+     A            NAAM          20A  I  2 16CHECK(ME LC)
+     A                                 23  2'F3=Einde'</pre>
+        <pre class="mono">**free
+dcl-f GROET workstn;
+exfmt VRAAG;
+if not *in03;
+  dsply ('Hallo, ' + %trim(NAAM) + '!');
+endif;
+*inlr = *on;</pre>
+        <p class="hint">Zet de DDS met <code>STRSEU DEMO/QDDSSRC GROET</code> in de bron (F4 helpt met de kolommen) en maak het scherm met <code>CRTDSPF GROET</code>. Zet het programma in <code>QRPGLESRC</code> onder een andere naam, bijvoorbeeld <code>GROETRPG</code>, compileer met <code>CRTBNDRPG GROETRPG</code> en start met <code>CALL GROETRPG</code>.</p>
+      </div>
+
+      <div class="tab-body" data-tab="set">
+        <div class="settings">
+          <div>
+            <h3>Systeem</h3>
+            <div class="row">
+              <button id="btn-reipl">Opnieuw opstarten (IPL)</button>
+              <button id="btn-export">Schijf exporteren (.json)</button>
+              <label class="file-btn">Schijf importeren <input type="file" id="file-import" accept=".json,application/json"></label>
+            </div>
+            <p class="hint">Opnieuw opstarten meldt iedereen af maar laat de schijf intact. Een export bevat al je bibliotheken, broncode, gebruikers en spoolbestanden.</p>
+          </div>
+          <div>
+            <h3>Fabrieksinstellingen</h3>
+            <div class="row">
+              <button id="btn-factory" class="danger">Schijf wissen</button>
+            </div>
+            <p class="hint">Zet de schijf terug zoals bij de eerste keer: alleen de demobibliotheek en de standaardgebruikers.</p>
+          </div>
+          <p id="set-msg" class="msg" role="status"></p>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <script type="module" src="js/as400-main.js"></script>
+</body>
+</html>
